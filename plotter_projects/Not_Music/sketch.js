@@ -12,10 +12,10 @@ let weight = 0;
 
 function gui_values(){
   parameterize("num_rows",  floor(random(4,8)), 1, 100, 1, false);
-  parameterize("x_margin", base_x * 0.05, -base_x/2, base_x/2, 1, true);
+  parameterize("x_margin", base_x * 0.05, -base_x/4, base_x/4, 1, true);
   parameterize("min_measures_per_row", random(5,15), 1, 100, 1, false);
   parameterize("staff_lines", floor(random(4,8)), 2, 20, 1, false);
-  parameterize("stem_rot", 0, -90, 90, 0.1, false);
+  parameterize("max_note_rot", 30, 0, 360, 1, false);
 } 
 function setup() {
   common_setup();
@@ -23,7 +23,9 @@ function setup() {
 }
 
 //titles, "Not Music", "Music to be Seen, Not Heard", "Don't Play", 
-//"Listen With Your Eyes", "Sing Along if You Know It"
+//"Listen With Your Eyes", "Sing Along if You Know It", "All Together Now"
+//earplugs
+//fake descriptive text, cantilevered, delicatessen, molto bene, espresso, TBD
 
 //***************************************************
 function draw() {
@@ -71,13 +73,13 @@ function draw() {
         const note_integer = floor(notes_per_staff * map(noise(i, (current_x+measure_x)/20), 0,1, -1, 2));
         let stem_dir = -1;
         if(note_integer/staff_lines < 0.8) stem_dir = 1;
-        // TODO add noise option for notes
         const note_y = nominal_note_size/2 * note_integer;
 
         translate(measure_x, 0);
         line_note(note_integer, notes_per_staff, nominal_note_size);
 
         translate(0, note_y);
+        rotate(random(-max_note_rot,max_note_rot));
         note(nominal_note_size, staff_size, stem_dir);
         pop();
       }
@@ -118,7 +120,7 @@ function here_comes_treble(w,h){
   //TODO correct for size of staff when shrinking clef
   const shape_pts = [];
   const num_pts = floor(random(6, 12));
-  const max_width = w * random(1/4, 1/3);
+  const max_width = w * random(1/8, 1/4);
   const max_height = h * random(1, 2);
   let last_y = 1;
   let last_x = 1;
@@ -187,7 +189,7 @@ function here_comes_treble(w,h){
     pop();
   }
   pop();
-  return max_x;
+  return max_x*2;
 }
 
 /* Measure varieties
@@ -234,11 +236,10 @@ function note(note_size, h, dir){
   push();
   const h_modifier = 0.8;
   const filled = random() > 0.1;
-
+  accidentals(note_size);
   if(filled){
     push();
     //stem
-    rotate(stem_rot);
     line(dir * -note_size/2,0, dir * -note_size/2, dir * h*3/4);
     pop();
     while(note_size > 0){
@@ -253,6 +254,36 @@ function note(note_size, h, dir){
     rotate(-20);
     ellipse(0,0, note_size, note_size * h_modifier);
   }
+  pop();
+}
+
+function accidentals(note_size){
+  push();
+  //TODO thicker horizontals
+  const ns = note_size*1.25; //nominal_size
+  translate(-note_size*1.5, 0);
+  //origin on center of shape
+  const n = 1//random();
+  if(n < 0.3){ //sharp
+
+    line(ns/4, -ns, ns/4, ns*3/4);
+    line(-ns/4, -ns*3/4, -ns/4, ns);
+
+    rotate(-15);
+    line(-ns/2, -ns/4, ns*2/3, -ns/4);
+    line(-ns/2, ns/4, ns*2/3, ns/4);
+  } else if(n < 0.6){ //flat
+    
+  } else{ //natural
+    line(ns/4, -ns/4, ns/4, ns);
+    line(-ns/4, -ns, -ns/4, ns/4);
+
+    rotate(-15);
+    line(-ns/4, -ns/4, ns/3, -ns/4);
+    line(-ns/4, ns/4, ns/4, ns/4);
+  }
+  
+
   pop();
 }
 
