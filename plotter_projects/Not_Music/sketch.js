@@ -15,6 +15,7 @@ function gui_values(){
   parameterize("x_margin", base_x * 0.05, -base_x/2, base_x/2, 1, true);
   parameterize("min_measures_per_row", random(5,15), 1, 100, 1, false);
   parameterize("staff_lines", floor(random(4,8)), 2, 20, 1, false);
+  parameterize("stem_rot", 0, -90, 90, 0.1, false);
 } 
 function setup() {
   common_setup();
@@ -23,7 +24,6 @@ function setup() {
 
 //titles, "Not Music", "Music to be Seen, Not Heard", "Don't Play", 
 //"Listen With Your Eyes", "Sing Along if You Know It"
-
 
 //***************************************************
 function draw() {
@@ -67,7 +67,10 @@ function draw() {
           pop();
           break;
         }
-        const note_integer = floor(notes_per_staff * random(-0.5, 1.5));
+        // const note_integer = floor(notes_per_staff * random(-0.5, 1.5));
+        const note_integer = floor(notes_per_staff * map(noise(i, (current_x+measure_x)/20), 0,1, -1, 2));
+        let stem_dir = -1;
+        if(note_integer/staff_lines < 0.8) stem_dir = 1;
         // TODO add noise option for notes
         const note_y = nominal_note_size/2 * note_integer;
 
@@ -75,7 +78,7 @@ function draw() {
         line_note(note_integer, notes_per_staff, nominal_note_size);
 
         translate(0, note_y);
-        note(nominal_note_size);
+        note(nominal_note_size, staff_size, stem_dir);
         pop();
       }
 
@@ -85,19 +88,6 @@ function draw() {
     pop();
   }
   
-
-
-  //Create staff (5 lines)
-
-  //create treble/bass cleff
-
-  //create key sig, sharps/flats
-
-  //while loop on creating futher measures till end of width
-   
-
-
-
   pop();
   global_draw_end();
 }
@@ -200,9 +190,6 @@ function here_comes_treble(w,h){
   return max_x;
 }
 
-
-
-
 /* Measure varieties
 
 below:
@@ -243,12 +230,17 @@ function line_note(note_integer, notes_per_staff, step_size){
   }  
 }
 
-
-function note(note_size){
+function note(note_size, h, dir){
   push();
   const h_modifier = 0.8;
   const filled = random() > 0.1;
+
   if(filled){
+    push();
+    //stem
+    rotate(stem_rot);
+    line(dir * -note_size/2,0, dir * -note_size/2, dir * h*3/4);
+    pop();
     while(note_size > 0){
       ellipse(0,0, note_size, note_size * h_modifier);
       note_size -= weight;
